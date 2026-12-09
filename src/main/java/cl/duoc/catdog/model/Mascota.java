@@ -1,5 +1,8 @@
 package cl.duoc.catdog.model;
 
+import cl.duoc.catdog.dao.ValidacionException;
+import cl.duoc.catdog.util.Validador;
+
 public abstract class Mascota {
 
     public static final double DESCUENTO_POR_CANTIDAD = 0.10;

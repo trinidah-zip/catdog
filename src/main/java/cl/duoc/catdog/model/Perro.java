@@ -1,5 +1,8 @@
 package cl.duoc.catdog.model;
 
+import cl.duoc.catdog.dao.ValidacionException;
+import cl.duoc.catdog.util.Validador;
+
 public class Perro extends Mascota implements Vacunable {
 
     private static final double COSTO_BASE = 20000;

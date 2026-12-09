@@ -1,5 +1,7 @@
 package cl.duoc.catdog.model;
 
+import cl.duoc.catdog.dao.ValidacionException;
+
 public class Gato extends Mascota implements Vacunable {
 
     private static final double COSTO_BASE = 15000;
@@ -8,8 +10,8 @@ public class Gato extends Mascota implements Vacunable {
     private NivelIndependencia nivelIndependencia;
     private TipoPelo tipoPelo;
 
-    public Gato(String codigoFicha, String nombre, int edad, double peso, EstadoAtencion estado, Propetario propetario, NivelIndependencia nivelIndependencia, TipoPelo tipoPelo) throws ValidacionException {
-        super(codigoFicha, nombre, edad, peso, estado, propetario);
+    public Gato(String codigoFicha, String nombre, int edad, double peso, EstadoAtencion estado, Propietario propietario, NivelIndependencia nivelIndependencia, TipoPelo tipoPelo) throws ValidacionException {
+        super(codigoFicha, nombre, edad, peso, estado, propietario);
         setNivelIndependencia(nivelIndependencia);
         setTipoPelo(tipoPelo);
     }
@@ -38,7 +40,7 @@ public class Gato extends Mascota implements Vacunable {
 
     @Override
     public double calcularCosto() {
-        return tipoPelo == tipoPelo.LARGO ? COSTO_BASE + ADICIONAL PELO_LARGO : COSTO_BASE;
+        return tipoPelo == tipoPelo.LARGO ? COSTO_BASE + ADICIONAL_PELO_LARGO : COSTO_BASE;
     }
 
     @Override

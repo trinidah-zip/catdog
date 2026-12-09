@@ -1,5 +1,8 @@
 package cl.duoc.catdog.model;
 
+import cl.duoc.catdog.dao.ValidacionException;
+import cl.duoc.catdog.util.Validador;
+
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Iterator;
