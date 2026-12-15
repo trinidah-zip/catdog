@@ -1,7 +1,7 @@
 package cl.duoc.catdog.model;
 
 import cl.duoc.catdog.dao.ValidacionException;
-import cl.duoc.catdog.util.Validador;
+import cl.duoc.catdog.service.Validador;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -74,6 +74,10 @@ public class Propietario {
 
     public int getCantidadMascotas() {
         return  mascotas.size();
+    }
+
+    public void agregarMascota(Mascota mascota) {
+        mascotas.add(mascota);
     }
 
     public boolean quitarMascota(String codigoFicha) {

@@ -1,7 +1,7 @@
 package cl.duoc.catdog.model;
 
 import cl.duoc.catdog.dao.ValidacionException;
-import cl.duoc.catdog.util.Validador;
+import cl.duoc.catdog.service.Validador;
 
 public abstract class Mascota {
 
@@ -15,14 +15,14 @@ public abstract class Mascota {
     private EstadoAtencion estado;
     private Propietario propietario;
 
-    protected Mascota(String codigoFicha, String nombre, int edad, double peso, EstadoAtencion estado, Propetario propetario) throws ValidacionException {
+    protected Mascota(String codigoFicha, String nombre, int edad, double peso, EstadoAtencion estado, Propietario propetario) throws ValidacionException {
 
         this.codigoFicha = Validador.validarCodigo(codigoFicha);
         setNombre(nombre);
         setEdad(edad);
-        setPeso(peso),
+        setPeso(peso);
         setEstado(estado);
-        setPropietario(propetario);
+        setPropietario(propietario);
     }
 
     public String getCodigoFicha() {
@@ -34,7 +34,7 @@ public abstract class Mascota {
     }
 
     public void setNombre(String nombre) throws ValidacionException {
-        this.nombre = nombre = Validador.validarNombre(nombre, "El nombre de la mascota");
+        this.nombre = Validador.validarNombre(nombre,"El nombre de la mascota");
     }
 
     public int getEdad() {
@@ -70,7 +70,7 @@ public abstract class Mascota {
 
     public void setPropietario(Propietario propietario) throws ValidacionException {
         if (propietario == null) {
-            throw new ValidacionException("Debe seleccionar un propietario o registrar uno nuevo.")
+            throw new ValidacionException("Debe seleccionar un propietario o registrar uno nuevo.");
         }
         this.propietario = propietario;
     }
@@ -81,13 +81,13 @@ public abstract class Mascota {
 
     public double calcularCosto(boolean urgencia) {
         double base = calcularCosto();
-        return urgencia ? Math.round(base * (1 + recargo_urgencia)) : base;
+        return urgencia ? Math.round(base * (1 + RECARGO_URGENCIA)) : base;
     }
 
     public double getValorCalculado() {
         double base = calcularCosto();
-        if (propietario != null && propietario.getCantidadMascotas() >= Propietario.minimo_para_descuento) {
-            return Math.round(base * (1 - descuento_por_cantidad));
+        if (propietario != null && propietario.getCantidadMascotas() >= Propietario.MINIMO_PARA_DESCUENTO) {
+            return Math.round(base * (1 - DESCUENTO_POR_CANTIDAD));
         }
         return base;
     }

@@ -1,7 +1,7 @@
 package cl.duoc.catdog.model;
 
 import cl.duoc.catdog.dao.ValidacionException;
-import cl.duoc.catdog.util.Validador;
+import cl.duoc.catdog.service.Validador;
 
 public class Perro extends Mascota implements Vacunable {
 
@@ -11,8 +11,8 @@ public class Perro extends Mascota implements Vacunable {
     private NivelEnergia nivelEnergia;
     private String raza;
 
-    public Perro(String codigoFicha, String nombre, int edad, double peso, EstadoAtencion estado, Propetario propetario, NivelEnergia nivelEnergia, String raza) throws ValidacionException {
-       super(codigoFicha, nombre, edad, peso, estado, propetario);
+    public Perro(String codigoFicha, String nombre, int edad, double peso, EstadoAtencion estado, Propietario propietario, NivelEnergia nivelEnergia, String raza) throws ValidacionException {
+       super(codigoFicha, nombre, edad, peso, estado, propietario);
        setNivelEnergia(nivelEnergia);
        setRaza(raza);
     }
@@ -34,5 +34,20 @@ public class Perro extends Mascota implements Vacunable {
 
     public void setRaza(String raza) throws ValidacionException {
         this.raza = Validador.validarRaza(raza, "La raza");
+    }
+
+    @Override
+    public double calcularCosto() {
+        return nivelEnergia == NivelEnergia.ALTO ? COSTO_BASE + ADICIONAL_ENERGIA_ALTA : COSTO_BASE;
+    }
+
+    @Override
+    public String getTipo() {
+        return "Perro";
+    }
+
+    @Override
+    public String aplicarVacuna() {
+        return "Se aplicó la vacuna a " + getNombre() + ".";
     }
 }

@@ -2,8 +2,8 @@ package cl.duoc.catdog.model;
 
 public enum EstadoAtencion {
 
-    REGISTRADO("Registrado", "fila-registrada"),
-    EN_ATENCION("En atención", "fila-en-atención"),
+    REGISTRADO("Registrado", "fila-registrado"),
+    EN_ATENCION("En atención", "fila-en-atencion"),
     DADO_DE_ALTA("Dado de alta", "fila-dado-de-alta");
 
     private final String etiqueta;
@@ -30,5 +30,9 @@ public enum EstadoAtencion {
     @Override
     public String toString() {
         return etiqueta;
+    }
+
+    public boolean esUltimo() {
+        return this == DADO_DE_ALTA;
     }
 }
