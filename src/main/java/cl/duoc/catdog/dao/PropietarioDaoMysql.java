@@ -14,20 +14,20 @@ import java.util.List;
 import java.util.Optional;
 
 
-public class PropietarioDaoMysql {
+public class PropietarioDaoMysql implements PropietarioDao{
 
     private static final String INSERT =
-            "INSERT INTO propietario (rut, nombres, apellido_paterno, apellido_materno, telefono) "
+            "INSERT INTO propietario (rut, nombre, apellido_paterno, apellido_materno, telefono) "
                     + "VALUES (?, ?, ?, ?, ?)";
     private static final String DELETE = "DELETE FROM propietario WHERE rut = ?";
-    private static final String SELECT_BASE = "SELECT rut, nombres, apellido_paterno, apellido_materno, telefono FROM propietario";
+    private static final String SELECT_BASE = "SELECT rut, nombre, apellido_paterno, apellido_materno, telefono FROM propietario";
 
     @Override
     public void insertar(Propietario p) throws PersistenciaException {
-        try (Connection con = ConexionBD.obtenerConexion();
+        try (Connection con = ConexionBD.getConnection();
              PreparedStatement ps = con.prepareStatement(INSERT)) {
             ps.setString(1, p.getRut());
-            ps.setString(2, p.getNombres());
+            ps.setString(2, p.getNombre());
             ps.setString(3, p.getApellidoPaterno());
             ps.setString(4, p.getApellidoMaterno());
             ps.setString(5, p.getTelefono());
@@ -41,7 +41,7 @@ public class PropietarioDaoMysql {
 
     @Override
     public boolean eliminar(String rut) throws PersistenciaException {
-        try (Connection con = ConexionBD.obtenerConexion();
+        try (Connection con = ConexionBD.getConnection();
              PreparedStatement ps = con.prepareStatement(DELETE)) {
             ps.setString(1, rut);
             return ps.executeUpdate() > 0;
@@ -57,7 +57,7 @@ public class PropietarioDaoMysql {
 
     @Override
     public Optional<Propietario> buscarPorRut(String rut) throws PersistenciaException {
-        try (Connection con = ConexionBD.obtenerConexion();
+        try (Connection con = ConexionBD.getConnection();
              PreparedStatement ps = con.prepareStatement(SELECT_BASE + " WHERE rut = ?")) {
             ps.setString(1, rut);
             try (ResultSet rs = ps.executeQuery()) {
@@ -71,8 +71,8 @@ public class PropietarioDaoMysql {
     @Override
     public List<Propietario> listarTodos() throws PersistenciaException {
         List<Propietario> lista = new ArrayList<>();
-        try (Connection con = ConexionBD.obtenerConexion();
-             PreparedStatement ps = con.prepareStatement(SELECT_BASE + " ORDER BY apellido_paterno, apellido_materno, nombres");
+        try (Connection con = ConexionBD.getConnection();
+             PreparedStatement ps = con.prepareStatement(SELECT_BASE + " ORDER BY apellido_paterno, apellido_materno, nombre");
              ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
                 lista.add(mapear(rs));
@@ -84,7 +84,7 @@ public class PropietarioDaoMysql {
     }
 
     private Propietario mapear(ResultSet rs) throws SQLException, ValidacionException {
-        return new Propietario(rs.getString("rut"), rs.getString("nombres"),
+        return new Propietario(rs.getString("rut"), rs.getString("nombre"),
                 rs.getString("apellido_paterno"), rs.getString("apellido_materno"), rs.getString("telefono"));
     }
 }

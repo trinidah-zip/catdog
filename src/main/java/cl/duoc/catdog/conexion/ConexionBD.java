@@ -1,0 +1,36 @@
+package cl.duoc.catdog.conexion;
+
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.SQLException;
+
+public class ConexionBD {
+
+    private static final String DRIVER = "com.mysql.cj.jdbc.Driver";
+    private static final String URL =
+            "jdbc:mysql://localhost:3306/catdog?sslMode=DISABLED&allowPublicKeyRetrieval=true";
+    private static final String USUARIO = "root";
+    private static final String CLAVE = "";
+
+    private ConexionBD() {
+    }
+
+    public static Connection getConnection() throws SQLException {
+        try {
+            Class.forName(DRIVER);
+        } catch (ClassNotFoundException e) {
+            throw new SQLException("No se encontró el controlador JDBC de MySQL.", e);
+        }
+        return DriverManager.getConnection(URL, USUARIO, CLAVE);
+    }
+
+    public static void cerrar(Connection con) {
+        if (con != null) {
+            try {
+                con.close();
+            } catch (SQLException ignorada) {
+
+            }
+        }
+    }
+}

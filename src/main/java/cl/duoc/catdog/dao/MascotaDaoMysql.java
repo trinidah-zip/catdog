@@ -16,16 +16,13 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 
-
-public class MascotaDaoMysql {
+public class MascotaDaoMysql implements MascotaDao {
 
     private static final String SELECT_BASE =
             "SELECT m.codigo_ficha, m.nombre, m.edad, m.peso, m.tipo, m.estado, "
-                    + "p.rut, p.nombres, p.apellido_paterno, p.apellido_materno, p.telefono, "
+                    + "p.rut, p.nombre, p.apellido_paterno, p.apellido_materno, p.telefono, "
                     + "pe.nivel_energia, pe.raza, g.nivel_independencia, g.tipo_pelo "
                     + "FROM mascota m "
                     + "JOIN propietario p ON p.rut = m.rut_propietario "
@@ -47,6 +44,8 @@ public class MascotaDaoMysql {
     private static final String UPDATE_GATO =
             "UPDATE gato SET nivel_independencia = ?, tipo_pelo = ? WHERE codigo_ficha = ?";
 
+    private static final String DELETE_PERRO = "DELETE FROM perro WHERE codigo_ficha = ?";
+    private static final String DELETE_GATO = "DELETE FROM gato WHERE codigo_ficha = ?";
     private static final String DELETE_MASCOTA = "DELETE FROM mascota WHERE codigo_ficha = ?";
     private static final String COUNT_CODIGO = "SELECT COUNT(*) FROM mascota WHERE codigo_ficha = ?";
     private static final String COUNT_PROPIETARIO = "SELECT COUNT(*) FROM mascota WHERE rut_propietario = ?";
@@ -56,7 +55,7 @@ public class MascotaDaoMysql {
     public void insertar(Mascota m) throws PersistenciaException {
         Connection con = null;
         try {
-            con = ConexionBD.obtenerConexion();
+            con = ConexionBD.getConnection();
             con.setAutoCommit(false);
             try (PreparedStatement ps = con.prepareStatement(INSERT_MASCOTA)) {
                 ps.setString(1, m.getCodigoFicha());
@@ -96,7 +95,7 @@ public class MascotaDaoMysql {
     public void actualizar(Mascota m) throws PersistenciaException {
         Connection con = null;
         try {
-            con = ConexionBD.obtenerConexion();
+            con = ConexionBD.getConnection();
             con.setAutoCommit(false);
             try (PreparedStatement ps = con.prepareStatement(UPDATE_MASCOTA)) {
                 ps.setString(1, m.getNombre());
@@ -132,18 +131,33 @@ public class MascotaDaoMysql {
 
     @Override
     public boolean eliminar(String codigoFicha) throws PersistenciaException {
-        try (Connection con = ConexionBD.obtenerConexion();
-             PreparedStatement ps = con.prepareStatement(DELETE_MASCOTA)) {
-            ps.setString(1, codigoFicha);
-            return ps.executeUpdate() > 0; // perro/gato se eliminan por ON DELETE CASCADE
+        Connection con = null;
+        try {
+            con = ConexionBD.getConnection();
+            con.setAutoCommit(false);
+            borrar(con, DELETE_PERRO, codigoFicha);
+            borrar(con, DELETE_GATO, codigoFicha);
+            int filas = borrar(con, DELETE_MASCOTA, codigoFicha);
+            con.commit();
+            return filas > 0;
         } catch (SQLException e) {
+            revertir(con);
             throw new PersistenciaException("No se pudo eliminar la mascota: " + e.getMessage(), e);
+        } finally {
+            ConexionBD.cerrar(con);
+        }
+    }
+
+    private int borrar(Connection con, String sql, String codigoFicha) throws SQLException {
+        try (PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setString(1, codigoFicha);
+            return ps.executeUpdate();
         }
     }
 
     @Override
     public Optional<Mascota> buscarPorCodigo(String codigoFicha) throws PersistenciaException {
-        try (Connection con = ConexionBD.obtenerConexion();
+        try (Connection con = ConexionBD.getConnection();
              PreparedStatement ps = con.prepareStatement(SELECT_BASE + " WHERE m.codigo_ficha = ?")) {
             ps.setString(1, codigoFicha);
             try (ResultSet rs = ps.executeQuery()) {
@@ -158,7 +172,7 @@ public class MascotaDaoMysql {
     public List<Mascota> listarTodas() throws PersistenciaException {
         List<Mascota> lista = new ArrayList<>();
         Map<String, Propietario> propietarios = new HashMap<>();
-        try (Connection con = ConexionBD.obtenerConexion();
+        try (Connection con = ConexionBD.getConnection();
              PreparedStatement ps = con.prepareStatement(SELECT_BASE + " ORDER BY m.codigo_ficha");
              ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
@@ -188,7 +202,7 @@ public class MascotaDaoMysql {
     // ---- utilidades privadas ----
 
     private int contar(String sql, String... parametros) throws PersistenciaException {
-        try (Connection con = ConexionBD.obtenerConexion();
+        try (Connection con = ConexionBD.getConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
             for (int i = 0; i < parametros.length; i++) {
                 ps.setString(i + 1, parametros[i]);
@@ -210,7 +224,7 @@ public class MascotaDaoMysql {
         String rut = rs.getString("rut");
         Propietario propietario = propietarios.get(rut);
         if (propietario == null) {
-            propietario = new Propietario(rut, rs.getString("nombres"), rs.getString("apellido_paterno"),
+            propietario = new Propietario(rut, rs.getString("nombre"), rs.getString("apellido_paterno"),
                     rs.getString("apellido_materno"), rs.getString("telefono"));
             propietarios.put(rut, propietario);
         }
